@@ -1,12 +1,11 @@
-FROM node:14.1-alpine
+FROM node:22-alpine
 
-COPY package.json /usr/src/app/
+WORKDIR /usr/src/app
 
-WORKDIR /usr/src/app/
+COPY package.json package-lock.json ./
+RUN npm ci
 
-RUN npm install
-
-COPY . /usr/src/app/
+COPY . .
 
 EXPOSE 4000
 

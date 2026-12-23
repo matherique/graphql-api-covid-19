@@ -67,7 +67,7 @@ function cleanData(data: string[]): CovidType {
   return dadosCovid;
 }
 
-const file = path.resolve(__dirname, "../data/arquivo_geral.csv");
+const file = path.resolve(process.cwd(), "src/data/arquivo_geral.csv");
 const content = fs.readFileSync(file).toString().split("\n");
 const covid = cleanData(content);
 
