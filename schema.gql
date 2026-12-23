@@ -10,33 +10,33 @@ type Covid {
 }
 
 type Estado {
-  nome: String!
-  regiao: String!
-  historico: [Historico!]!
   casos: Int!
+  historico: [Historico!]!
+  nome: String!
   obitos: Int!
+  regiao: String!
 }
 
 type Historico {
-  data: String!
-  casosNovos: Int!
   casosAcumulados: Int!
-  obitosNovos: Int!
+  casosNovos: Int!
+  data: String!
   obitosAcumulados: Int!
+  obitosNovos: Int!
 }
 
 type Query {
-  regioes: [Regiao!]!
-  regiao(nome: String!): Regiao!
+  covid: Covid!
   estado(nome: String!): Estado!
   estados: [Estado!]!
-  covid: Covid!
   historicoEstado(data: String!, sigla: String!): Historico
+  regiao(nome: String!): Regiao!
+  regioes: [Regiao!]!
 }
 
 type Regiao {
-  nome: String!
   casos: Int!
-  obitos: Int!
   estados: [Estado!]
+  nome: String!
+  obitos: Int!
 }

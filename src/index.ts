@@ -1,33 +1,55 @@
 import 'reflect-metadata';
 
+import http from 'http';
+import cors from 'cors';
 import express from 'express';
-import { ApolloServer } from 'apollo-server-express';
+import { ApolloServer } from '@apollo/server';
+import { expressMiddleware } from '@as-integrations/express4';
+import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHttpServer';
 import { buildSchema } from 'type-graphql';
 
-import * as resolvers from './resolvers';
+import {
+  CovidResolver,
+  EstadoResolver,
+  HistoricoResolver,
+  RegiaoResolver,
+} from './resolvers';
 
-const app: express.Application = express();
-const port = process.env.PORT || 4000;
-
-app.use(express.urlencoded({ extended: true }))
-app.use(express.json());
+const app = express();
+const httpServer = http.createServer(app);
+const port = Number(process.env.PORT) || 4000;
 
 async function main() {
   const schema = await buildSchema({
-    resolvers: Object.values(resolvers),
-    emitSchemaFile: true,
+    resolvers: [RegiaoResolver, EstadoResolver, CovidResolver, HistoricoResolver],
+    emitSchemaFile: "schema.gql",
+    validate: false,
   });
 
-  const server = new ApolloServer({ schema });
+  const server = new ApolloServer({
+    schema,
+    plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
+  });
 
-  server.applyMiddleware({ app, cors: true });
+  await server.start();
 
-  app.listen({ port }, () =>
-    console.log(`🚀 Server ready and listening at ===> http://localhost:${port}${server.graphqlPath}`))
-};
+  app.use(
+    '/graphql',
+    cors<cors.CorsRequest>(),
+    express.json(),
+    expressMiddleware(server),
+  );
 
-main().catch(error => {
-    console.log('Error => ', error);
-})
+  await new Promise<void>((resolve) => {
+    httpServer.listen({ port }, resolve);
+  });
 
+  console.log(
+    `🚀 Server ready and listening at ===> http://localhost:${port}/graphql`,
+  );
+}
 
+main().catch((error) => {
+  console.log('Error => ', error);
+  process.exitCode = 1;
+});
