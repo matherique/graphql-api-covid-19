@@ -47,7 +47,7 @@
       "path-to-regexp": "0.1.13"
     },
     "graphql-scalars": "^2.0.1",
-    "minimatch": "^11.0.22",
+    "minimatch": "^11.0.31",
     "picomatch": "^2.3.2",
     "proxy-addr": "^2.0.8",
     "qs": "^6.17.2",
